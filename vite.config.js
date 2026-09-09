@@ -40,7 +40,8 @@ export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   server: {
     host: '0.0.0.0',
-    port: 5173,
+    port: Number(process.env.PORT) || 5173,
+    allowedHosts: [process.env.RENDER_EXTERNAL_HOSTNAME || 'varta-frontend-5im6.onrender.com'],
     https: false,
     proxy: {
       "/api": {
