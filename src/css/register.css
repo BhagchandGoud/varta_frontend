@@ -1,0 +1,799 @@
+/* ============================================================
+   REGISTRATION PAGE CSS - Split Layout (Matching Login)
+   ============================================================ */
+
+:root {
+  --primary-color: #00a884;
+  --primary-dark: #008f72;
+  --primary-light: #25d366;
+  --secondary-color: #00c4ff;
+  --success-color: #31a24c;
+  --danger-color: #ff4444;
+  --warning-color: #ffaa00;
+  --online-color: #31a24c;
+  --offline-color: #9e9e9e;
+  
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --bg-tertiary: #f0f2f5;
+  --bg-hover: #f0f2f5;
+  
+  --text-primary: #111b21;
+  --text-secondary: #667781;
+  --text-muted: #8e8e91;
+  
+  --border-color: #e4e6eb;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.1);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+  
+  --transition: all 0.2s ease;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+
+/* ============================================================
+   REGISTRATION PAGE CONTAINER
+   ============================================================ */
+.register-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--bg-secondary);
+  padding: 20px;
+}
+
+.register-container {
+  display: flex;
+  width: 100%;
+  max-width: 950px;
+  min-height: 600px;
+  background: var(--bg-primary);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: fadeIn 0.5s ease;
+}
+
+/* ============================================================
+   LEFT SIDE - LOGO (Matching Login)
+   ============================================================ */
+.register-brand {
+  flex: 0 0 42%;
+  background: linear-gradient(135deg, #00a884, #008f72);
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative background elements */
+.register-brand::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+  animation: float 20s ease-in-out infinite;
+}
+
+.register-brand::after {
+  content: '';
+  position: absolute;
+  bottom: -30%;
+  left: -30%;
+  width: 160%;
+  height: 160%;
+  background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+  animation: float 25s ease-in-out infinite reverse;
+}
+
+.logo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 1;
+  gap: 24px;
+}
+
+/* Logo image */
+.logo-image {
+  display: block;
+  width: min(320px, 100%);
+  height: auto;
+  aspect-ratio: 10 / 3;
+  max-height: 160px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  /* transition: var(--transition); */
+}
+
+/* .logo-image:hover {
+  transform: scale(1.05);
+} */
+
+/* Brand Subtitle */
+.brand-subtitle {
+  text-align: center;
+  color: white;
+  animation: fadeInUp 0.8s ease 0.3s both;
+}
+
+.brand-subtitle h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin: 0 0 8px;
+}
+
+.brand-subtitle p {
+  font-size: 14px;
+  margin: 0;
+  opacity: 0.85;
+  font-weight: 300;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================
+   RIGHT SIDE - REGISTRATION FORM
+   ============================================================ */
+.register-form-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 44px 30px;
+  background: var(--bg-primary);
+  overflow-y: auto;
+  max-height: 90vh;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-color) var(--bg-secondary);
+  overscroll-behavior: contain;
+}
+
+.register-form-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.register-form-container::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: 8px;
+}
+
+.register-form-container::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border: 2px solid var(--bg-primary);
+  border-radius: 8px;
+}
+
+.register-form-container::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-dark);
+}
+
+.register-header {
+  margin-bottom: 24px;
+  margin-top: 150px;
+  padding: 20px;
+}
+
+.register-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+  letter-spacing: -0.5px;
+}
+
+.register-header p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Registration Card */
+.register-card {
+  width: 100%;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ============================================================
+   FORM FIELDS (Matching Login)
+   ============================================================ */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-group label .label-icon {
+  color: var(--primary-color);
+  font-size: 16px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: var(--transition);
+  outline: none;
+  font-family: inherit;
+}
+
+.input-field:focus {
+  border-color: var(--primary-color);
+  background: var(--bg-primary);
+  box-shadow: 0 0 0 4px rgba(0, 168, 132, 0.1);
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+.input-field:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.input-field.error {
+  border-color: var(--danger-color);
+  background: rgba(255, 68, 68, 0.05);
+}
+
+.input-field.error:focus {
+  box-shadow: 0 0 0 4px rgba(255, 68, 68, 0.1);
+}
+
+.input-field.success {
+  border-color: var(--success-color);
+  background: rgba(49, 162, 76, 0.05);
+}
+
+.input-wrapper {
+  position: relative;
+}
+
+.input-wrapper .input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.input-wrapper .input-field {
+  padding-left: 44px;
+}
+
+/* ============================================================
+   PASSWORD REQUIREMENTS
+   ============================================================ */
+.password-requirements {
+  padding: 8px 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.password-requirements .req-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--transition);
+}
+
+.password-requirements .req-item .req-icon {
+  font-size: 14px;
+}
+
+.password-requirements .req-item.valid {
+  color: var(--success-color);
+}
+
+.password-requirements .req-item.invalid {
+  color: var(--danger-color);
+}
+
+/* Password Strength Meter */
+.password-strength {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.password-strength .strength-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--border-color);
+  border-radius: 2px;
+  transition: var(--transition);
+}
+
+.password-strength .strength-bar.weak {
+  background: var(--danger-color);
+}
+
+.password-strength .strength-bar.medium {
+  background: var(--warning-color);
+}
+
+.password-strength .strength-bar.strong {
+  background: var(--success-color);
+}
+
+.strength-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: right;
+  margin-top: 2px;
+}
+
+/* ============================================================
+   TERMS CHECKBOX
+   ============================================================ */
+.terms-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.terms-checkbox input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  accent-color: var(--primary-color);
+  cursor: pointer;
+  border-radius: 4px;
+  border: 2px solid var(--border-color);
+  transition: var(--transition);
+  margin-top: 1px;
+}
+
+.terms-checkbox input[type="checkbox"]:checked {
+  border-color: var(--primary-color);
+}
+
+.terms-checkbox .terms-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.5;
+}
+
+.terms-checkbox .terms-label .terms-link {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.terms-checkbox .terms-label .terms-link:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
+/* ============================================================
+   BUTTONS (Matching Login)
+   ============================================================ */
+.btn-primary {
+  width: 100%;
+  padding: 14px 24px;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+  font-family: inherit;
+  margin-top: 4px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 168, 132, 0.3);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary .btn-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 6px 0;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+}
+
+.divider span {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* ============================================================
+   FOOTER / LOGIN LINK
+   ============================================================ */
+.register-footer {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.register-footer p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.register-footer .login-link {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.register-footer .login-link:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
+/* ============================================================
+   ERROR & SUCCESS MESSAGES
+   ============================================================ */
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 68, 68, 0.08);
+  border: 1px solid rgba(255, 68, 68, 0.2);
+  border-radius: var(--radius-sm);
+  color: var(--danger-color);
+  font-size: 13px;
+  animation: slideDown 0.3s ease;
+}
+
+.error-message .error-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.success-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(49, 162, 76, 0.08);
+  border: 1px solid rgba(49, 162, 76, 0.2);
+  border-radius: var(--radius-sm);
+  color: var(--success-color);
+  font-size: 13px;
+  animation: slideDown 0.3s ease;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .register-container {
+    flex-direction: column;
+    max-width: 100%;
+    min-height: auto;
+    border-radius: var(--radius-lg);
+  }
+
+  .register-brand {
+    flex: none;
+    padding: 40px 32px;
+    min-height: 280px;
+  }
+
+  .logo-image {
+    width: min(280px, 100%);
+    height: auto;
+    max-height: 100px;
+  }
+
+  .brand-subtitle h2 {
+    font-size: 18px;
+  }
+
+  .brand-subtitle p {
+    font-size: 13px;
+  }
+
+  .register-form-container {
+    padding: 32px 24px 24px;
+    max-height: none;
+  }
+
+  .register-header h1 {
+    font-size: 24px;
+  }
+
+  .register-header p {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-page {
+    padding: 12px;
+  }
+
+  .register-container {
+    border-radius: var(--radius-md);
+  }
+
+  .register-brand {
+    padding: 30px 20px;
+    min-height: 220px;
+  }
+
+  .logo-image {
+    width: min(240px, 100%);
+    height: auto;
+    max-height: 82px;
+  }
+
+  .brand-subtitle h2 {
+    font-size: 16px;
+  }
+
+  .brand-subtitle p {
+    font-size: 12px;
+  }
+
+  .register-form-container {
+    padding: 24px 16px 20px;
+  }
+
+  .register-header h1 {
+    font-size: 22px;
+  }
+
+  .input-field {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .btn-primary {
+    padding: 12px 20px;
+    font-size: 15px;
+  }
+
+  .terms-checkbox .terms-label {
+    font-size: 13px;
+  }
+
+  .password-requirements {
+    font-size: 11px;
+  }
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --bg-tertiary: #3d3d3d;
+    --text-primary: #e4e6eb;
+    --text-secondary: #b0b3b8;
+    --text-muted: #8e8e91;
+    --border-color: #3d3d3d;
+  }
+
+  .register-page {
+    background: #121212;
+  }
+
+  .register-container {
+    background: var(--bg-primary);
+  }
+
+  .register-brand {
+    background: linear-gradient(135deg, #008f72, #006b56);
+  }
+
+  .register-form-container {
+    background: var(--bg-primary);
+  }
+
+  .register-header h1 {
+    color: var(--text-primary);
+  }
+
+  .register-header p {
+    color: var(--text-secondary);
+  }
+
+  .form-group label {
+    color: var(--text-primary);
+  }
+
+  .input-field {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+
+  .input-field:focus {
+    background: var(--bg-primary);
+    border-color: var(--primary-color);
+  }
+
+  .input-field::placeholder {
+    color: var(--text-muted);
+  }
+
+  .password-requirements {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+  }
+
+  .terms-checkbox .terms-label {
+    color: var(--text-secondary);
+  }
+
+  .terms-checkbox .terms-label .terms-link {
+    color: var(--primary-color);
+  }
+
+  .terms-checkbox .terms-label .terms-link:hover {
+    color: var(--primary-light);
+  }
+
+  .divider span {
+    color: var(--text-muted);
+  }
+
+  .register-footer p {
+    color: var(--text-secondary);
+  }
+
+  .register-footer .login-link {
+    color: var(--primary-color);
+  }
+
+  .register-footer .login-link:hover {
+    color: var(--primary-light);
+  }
+
+  .error-message {
+    background: rgba(255, 68, 68, 0.12);
+    border-color: rgba(255, 68, 68, 0.25);
+  }
+
+  .success-message {
+    background: rgba(49, 162, 76, 0.12);
+    border-color: rgba(49, 162, 76, 0.25);
+  }
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate(10px, -10px) rotate(5deg);
+  }
+  66% {
+    transform: translate(-5px, 5px) rotate(-3deg);
+  }
+}

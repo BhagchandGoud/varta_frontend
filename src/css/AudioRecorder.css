@@ -1,0 +1,414 @@
+/* AudioRecorder.css */
+.audio-recorder-container {
+  width: 100%;
+  max-width: 500px;
+  background: linear-gradient(145deg, #1a1a2e, #16213e);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.audio-recorder {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Recording Status */
+.recording-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse 1.5s infinite;
+}
+
+.status-dot.recording {
+  background: #ff4757;
+  box-shadow: 0 0 15px rgba(255, 71, 87, 0.5);
+}
+
+.status-dot.paused {
+  background: #ffa502;
+  animation: none;
+}
+
+.status-dot.recorded {
+  background: #2ed573;
+  animation: none;
+}
+
+.status-text {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  flex: 1;
+}
+
+.recording-duration {
+  color: #a4b0be;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Waveform Container */
+.waveform-container {
+  height: 120px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.waveform-bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+}
+
+.waveform-bar {
+  flex: 1;
+  background: linear-gradient(to top, #4facfe, #00f2fe);
+  border-radius: 2px;
+  min-height: 4px;
+  transition: height 0.1s ease;
+  animation: wave 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes wave {
+  0% {
+    transform: scaleY(0.3);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.waveform-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #a4b0be;
+  font-size: 14px;
+}
+
+.placeholder-icon {
+  font-size: 32px;
+  color: #4facfe;
+  opacity: 0.5;
+}
+
+/* Audio Playback */
+.audio-playback-container {
+  width: 100%;
+}
+
+.playback-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.playback-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  color: white;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.playback-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+}
+
+.playback-btn:active {
+  transform: scale(0.95);
+}
+
+.audio-progress {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  cursor: pointer;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, #4facfe, #00f2fe);
+  border-radius: 3px;
+  transition: width 0.1s ease;
+}
+
+.time-display {
+  color: #a4b0be;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+}
+
+/* Controls */
+.recording-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.controls-left,
+.controls-right {
+  display: flex;
+  gap: 8px;
+}
+
+.controls-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+/* Record Button */
+.record-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.record-btn::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.record-btn:hover {
+  transform: scale(1.05);
+}
+
+.record-btn:active {
+  transform: scale(0.95);
+}
+
+.start-btn {
+  background: linear-gradient(135deg, #ff4757, #ff6b81);
+  color: white;
+  box-shadow: 0 4px 20px rgba(255, 71, 87, 0.4);
+}
+
+.start-btn:hover {
+  box-shadow: 0 4px 30px rgba(255, 71, 87, 0.6);
+}
+
+.start-btn::before {
+  border-color: rgba(255, 71, 87, 0.3);
+}
+
+.pause-btn {
+  background: linear-gradient(135deg, #ffa502, #ffbe76);
+  color: white;
+  box-shadow: 0 4px 20px rgba(255, 165, 2, 0.4);
+}
+
+.pause-btn:hover {
+  box-shadow: 0 4px 30px rgba(255, 165, 2, 0.6);
+}
+
+.resume-btn {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  color: white;
+  box-shadow: 0 4px 20px rgba(79, 172, 254, 0.4);
+}
+
+.resume-btn:hover {
+  box-shadow: 0 4px 30px rgba(79, 172, 254, 0.6);
+}
+
+.send-btn {
+  background: linear-gradient(135deg, #2ed573, #7bed9f);
+  color: white;
+  box-shadow: 0 4px 20px rgba(46, 213, 115, 0.4);
+}
+
+.send-btn:hover {
+  box-shadow: 0 4px 30px rgba(46, 213, 115, 0.6);
+}
+
+/* Control Buttons */
+.control-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.05);
+  color: #a4b0be;
+}
+
+.control-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.control-btn.cancel-btn:hover {
+  background: rgba(255, 71, 87, 0.2);
+  color: #ff4757;
+}
+
+.control-btn.download-btn:hover {
+  background: rgba(79, 172, 254, 0.2);
+  color: #4facfe;
+}
+
+.control-btn.stop-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  justify-content: center;
+  background: rgba(255, 71, 87, 0.2);
+  color: #ff4757;
+}
+
+.control-btn.stop-btn:hover {
+  background: rgba(255, 71, 87, 0.3);
+}
+
+/* Duration Warning */
+.duration-warning {
+  text-align: center;
+  color: #ffa502;
+  font-size: 13px;
+  font-weight: 500;
+  animation: blink 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Recording Overlay */
+.recording-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  z-index: 1000;
+  border-radius: 20px;
+}
+
+.recording-overlay .recording-pulse {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #ff4757;
+  animation: pulse-ring 1.5s infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .audio-recorder-container {
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .record-btn {
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+  }
+
+  .waveform-container {
+    height: 80px;
+  }
+
+  .control-btn span {
+    display: none;
+  }
+
+  .control-btn {
+    padding: 10px;
+  }
+}
