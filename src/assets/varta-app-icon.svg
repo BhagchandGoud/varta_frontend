@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" role="img" aria-labelledby="title">
+  <title id="title">Varta</title>
+  <rect width="400" height="160" rx="18" fill="#10927e"/>
+  <g fill="#fff">
+    <path d="M92 38c-23 0-40 14-40 33 0 16 11 28 27 32v18l18-16h8c5 0 10-1 14-3-7-8-10-18-10-29 0-12 5-23 13-30-8-3-18-5-30-5Z"/>
+    <path d="M139 50c-24 0-41 14-41 33s17 33 41 33h9l18 16v-18c13-4 22-16 22-31 0-19-20-33-49-33Z"/>
+    <text x="202" y="100" font-family="Arial, Helvetica, sans-serif" font-size="55" font-weight="700" letter-spacing="-2">varta.</text>
+  </g>
+</svg>

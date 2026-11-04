@@ -41,21 +41,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-secondary);
   padding: 20px;
+  overflow: auto;
 }
 
 .register-container {
   display: flex;
   width: 100%;
   max-width: 950px;
-  min-height: 600px;
+  min-height: min(600px, calc(100dvh - 40px));
+  max-height: calc(100dvh - 40px);
   background: var(--bg-primary);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  animation: fadeIn 0.5s ease;
+  animation: fadeIn 0.45s ease both;
+  will-change: transform, opacity;
 }
 
 /* ============================================================
@@ -150,11 +153,12 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 40px 44px 30px;
   background: var(--bg-primary);
   overflow-y: auto;
-  max-height: 90vh;
+  min-height: 0;
+  max-height: calc(100dvh - 40px);
   scrollbar-width: thin;
   scrollbar-color: var(--primary-color) var(--bg-secondary);
   overscroll-behavior: contain;
@@ -181,8 +185,7 @@
 
 .register-header {
   margin-bottom: 24px;
-  margin-top: 150px;
-  padding: 20px;
+  padding: 0;
 }
 
 .register-header h1 {
@@ -241,7 +244,8 @@
   font-size: 14px;
   background: var(--bg-secondary);
   color: var(--text-primary);
-  transition: var(--transition);
+  transition: border-color 180ms ease, background-color 180ms ease,
+    box-shadow 180ms ease, transform 180ms ease;
   outline: none;
   font-family: inherit;
 }
@@ -547,17 +551,26 @@
    RESPONSIVE
    ============================================================ */
 @media (max-width: 768px) {
+  .register-page {
+    align-items: flex-start;
+    padding: 12px;
+    overflow-y: auto;
+  }
+
   .register-container {
     flex-direction: column;
     max-width: 100%;
     min-height: auto;
+    max-height: none;
     border-radius: var(--radius-lg);
+    margin: 0 auto;
   }
 
   .register-brand {
     flex: none;
-    padding: 40px 32px;
-    min-height: 280px;
+    padding: 28px 24px;
+    min-height: 220px;
+    max-height: 34dvh;
   }
 
   .logo-image {
@@ -575,8 +588,10 @@
   }
 
   .register-form-container {
-    padding: 32px 24px 24px;
+    justify-content: flex-start;
+    padding: 28px 24px 24px;
     max-height: none;
+    overflow: visible;
   }
 
   .register-header h1 {
@@ -590,7 +605,7 @@
 
 @media (max-width: 480px) {
   .register-page {
-    padding: 12px;
+    padding: 10px;
   }
 
   .register-container {
@@ -598,8 +613,9 @@
   }
 
   .register-brand {
-    padding: 30px 20px;
-    min-height: 220px;
+    padding: 24px 18px;
+    min-height: 190px;
+    max-height: 32dvh;
   }
 
   .logo-image {
@@ -617,7 +633,7 @@
   }
 
   .register-form-container {
-    padding: 24px 16px 20px;
+    padding: 24px 18px 20px;
   }
 
   .register-header h1 {

@@ -1,4 +1,4 @@
-import React from "react";
+
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Toaster } from "react-hot-toast";
@@ -13,15 +13,82 @@ import "./App.css";
 import ProfileSuggestionsOverlay from "./components/ProfileSuggestionsOverlay.jsx";
 import EmailVerificationOverlay from "./components/EmailVerificationOverlay.jsx";
 import TermsOfService from "./pages/TermsOfService.jsx";
-import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
+import PrivacyPolicy from "./pages/DataPolicy.jsx";
 import ForgotPassword from "./authPages/ForgotPassword.jsx";
 import ResetPassword from "./authPages/ResetPassword.jsx";
+import LandingPage from "./components/LandingPage.jsx";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error) => {
+        if (error?.response?.status === 429) return false;
+        return failureCount < 2;
+      },
+    },
+  },
+});
+const OTP_LIFETIME_MS = 10 * 60 * 1000;
+
+const clearPendingEmail = () => {
+  try {
+    localStorage.removeItem("pendingEmail");
+    localStorage.removeItem("pendingEmailTimestamp");
+  } catch {}
+};
+
+const getStoredPendingEmail = () => {
+  try {
+    const pendingEmail = localStorage.getItem("pendingEmail") || "";
+    const rawTimestamp = localStorage.getItem("pendingEmailTimestamp");
+    const pendingEmailTimestamp = rawTimestamp === null || rawTimestamp === "" ? NaN : Number(rawTimestamp);
+
+    if (!pendingEmail) return "";
+
+    if (!Number.isFinite(pendingEmailTimestamp)) {
+      clearPendingEmail();
+      return "";
+    }
+
+    if (Date.now() - pendingEmailTimestamp > OTP_LIFETIME_MS) {
+      clearPendingEmail();
+      return "";
+    }
+
+    return pendingEmail;
+  } catch {
+    return "";
+  }
+};
 
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated } = useAuth();
-  return isAuthenticated ? children : <Navigate to="/login" />;
+  const { isAuthenticated, isStorageReady } = useAuth();
+
+  if (!isStorageReady) {
+    return null;
+  }
+
+  return isAuthenticated ? children : <Navigate to="/login" replace />;
+};
+
+const PublicRoute = ({ children, redirectTo = "/contact" }) => {
+  const { isAuthenticated, isStorageReady } = useAuth();
+
+  if (!isStorageReady) {
+    return null;
+  }
+
+  return isAuthenticated ? <Navigate to={redirectTo} replace /> : children;
+};
+
+const LandingRoute = () => {
+  const { isAuthenticated, isStorageReady } = useAuth();
+
+  if (!isStorageReady) {
+    return null;
+  }
+
+  return isAuthenticated ? <Navigate to="/contact" replace /> : <LandingPage />;
 };
 
 const EmailVerificationPage = () => {
@@ -34,16 +101,24 @@ const EmailVerificationPage = () => {
     isResendingOTP,
   } = useAuth();
 
-  const email = location.state?.email || "";
-  const username = location.state?.username || email.split("@")[0] || "user";
+  const email = location.state?.email || getStoredPendingEmail();
+  const username = location.state?.username || (email ? email.split("@")[0] : "user");
 
   const handleVerify = (otp) => {
     emailVerification(
       { email, otp },
       {
-        onSuccess: () => navigate("/contact"),
+        onSuccess: () => {
+          clearPendingEmail();
+          navigate("/contact");
+        },
       },
     );
+  };
+
+  const handleClose = () => {
+    clearPendingEmail();
+    navigate(-1);
   };
 
   const handleResend = () => {
@@ -58,7 +133,7 @@ const EmailVerificationPage = () => {
   return (
     <EmailVerificationOverlay
       isOpen={true}
-      onClose={() => navigate(-1)}
+      onClose={handleClose}
       email={email}
       onVerify={handleVerify}
       onResend={handleResend}
@@ -69,12 +144,24 @@ const EmailVerificationPage = () => {
 };
 
 const AppContent = () => {
-  const { isAuthenticated } = useAuth();
-
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Registration />} />
+      <Route
+        path="/login"
+        element={
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <PublicRoute>
+            <Registration />
+          </PublicRoute>
+        }
+      />
       <Route
         path="/contact"
         element={
@@ -96,7 +183,7 @@ const AppContent = () => {
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password/:token" element={<ResetPassword />} />
-      <Route path="/" element={<Navigate to={isAuthenticated ? "/contact" : "/login"} />} />
+      <Route path="/" element={<LandingRoute />} />
     </Routes>
   );
 };

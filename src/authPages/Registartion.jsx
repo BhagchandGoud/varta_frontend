@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState  , useEffect} from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../hooks/useAuth.jsx";
@@ -37,6 +37,37 @@ const Registration = () => {
 
   const [showVerification, setShowVerification] = useState(false);
   const [pendingEmail, setPendingEmail] = useState("");
+
+  useEffect(() => {
+    try {
+      const storedPending = localStorage.getItem("pendingEmail") || "";
+      const rawTimestamp = localStorage.getItem("pendingEmailTimestamp");
+      const storedTimestamp = rawTimestamp === null || rawTimestamp === "" ? NaN : Number(rawTimestamp);
+
+      if (!storedPending || !storedPending.includes("@")) {
+        localStorage.removeItem("pendingEmail");
+        localStorage.removeItem("pendingEmailTimestamp");
+        return;
+      }
+
+      if (!Number.isFinite(storedTimestamp)) {
+        localStorage.removeItem("pendingEmail");
+        localStorage.removeItem("pendingEmailTimestamp");
+        return;
+      }
+
+      if (Date.now() - storedTimestamp > 10 * 60 * 1000) {
+        localStorage.removeItem("pendingEmail");
+        localStorage.removeItem("pendingEmailTimestamp");
+        return;
+      }
+
+      if (storedPending && storedPending.includes("@")) {
+        setPendingEmail(storedPending);
+        setShowVerification(true);
+      }
+    } catch {}
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -91,6 +122,10 @@ const Registration = () => {
       onSuccess: (data) => {
         if (data.success) {
           setPendingEmail(formData.email);
+          try {
+            localStorage.setItem("pendingEmail", formData.email);
+            localStorage.setItem("pendingEmailTimestamp", Date.now().toString());
+          } catch {}
           setShowVerification(true);
           toast.success("Verification code sent to your email!");
         }
@@ -106,6 +141,10 @@ const Registration = () => {
       },
       {
         onSuccess: (data) => {
+          try {
+            localStorage.removeItem("pendingEmail");
+            localStorage.removeItem("pendingEmailTimestamp");
+          } catch {}
           setShowVerification(false);
           navigate("/contact");
         },
@@ -130,6 +169,10 @@ const Registration = () => {
   };
 
   const handleCloseVerification = () => {
+    try {
+      localStorage.removeItem("pendingEmail");
+      localStorage.removeItem("pendingEmailTimestamp");
+    } catch {}
     setShowVerification(false);
   };
 

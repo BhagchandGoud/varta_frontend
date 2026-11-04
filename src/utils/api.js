@@ -11,11 +11,11 @@ const getApiBaseUrl = () => {
   if (typeof window !== "undefined") {
     const hostname = window.location.hostname;
     if (hostname && hostname !== "") {
-      return `${window.location.protocol}//${hostname}:5000/api/v3`;
+      return `${window.location.protocol}//${hostname}:8080/api/v3`;
     }
   }
 
-  return "http://localhost:5000/api/v3";
+  return "http://localhost:8080/api/v3";
 };
 
 const apiClient = axios.create({

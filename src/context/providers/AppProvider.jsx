@@ -13,6 +13,29 @@ const EMPTY_REQUESTS_STATE = {
   outGoingCount: 0,
 };
 
+const getStoredAuthToken = () => {
+  try {
+    if (typeof window === "undefined") return null;
+    const token = indexedStorage.getItem("token");
+    return token || null;
+  } catch {
+    return null;
+  }
+};
+
+const getApiErrorMessage = (error, fallback) => {
+  const responseData = error?.response?.data;
+  const message = responseData?.message || responseData?.error?.message;
+  if (message) return message;
+  if (error?.code === "ERR_NETWORK") {
+    return "Unable to connect to the server. Check your connection and try again.";
+  }
+  if (error?.code === "ECONNABORTED") {
+    return "The request timed out. Please try again.";
+  }
+  return fallback;
+};
+
 // Auth Header Helper
 const setAuthHeader = (token) => {
   if (token) {
@@ -22,19 +45,30 @@ const setAuthHeader = (token) => {
   }
 };
 
-// Initialize auth from the IndexedDB-backed storage cache.
-const initialToken =
-  typeof window !== "undefined" ? indexedStorage.getItem("token") : null;
+const initialToken = getStoredAuthToken();
 if (initialToken) {
   setAuthHeader(initialToken);
 }
 
 export const AppProvider = ({ children }) => {
   const [isStorageReady, setIsStorageReady] = useState(false);
+  const [authToken, setAuthToken] = useState(() => getStoredAuthToken());
 
   useEffect(() => {
-    storageReady.finally(() => setIsStorageReady(true));
+    storageReady.finally(() => {
+      const token = getStoredAuthToken();
+      setAuthToken(token);
+      setIsStorageReady(true);
+    });
   }, []);
+
+  useEffect(() => {
+    if (authToken) {
+      setAuthHeader(authToken);
+    } else {
+      setAuthHeader(null);
+    }
+  }, [authToken]);
 
   // Search states
   const [searchTerm, setSearchTerm] = useState("");
@@ -104,12 +138,12 @@ export const AppProvider = ({ children }) => {
       if (data.token) {
         indexedStorage.setItem("token", data.token);
         indexedStorage.setItem("user", JSON.stringify(data.user));
-        setAuthHeader(data.token);
+        setAuthToken(data.token);
         toast.success("Registration successful!");
       }
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Registration failed");
+      toast.error(getApiErrorMessage(error, "Registration failed"));
     },
   });
 
@@ -131,16 +165,15 @@ export const AppProvider = ({ children }) => {
           indexedStorage.removeItem("pendingUser");
 
           if (data?.token) {
-            indexedStorage.setItem("token", data.token); 
-            setAuthHeader(data.token);
+            indexedStorage.setItem("token", data.token);
+            setAuthToken(data.token);
           }
         }
         
         queryClient.invalidateQueries({ queryKey: ["user"] });
       },
       onError: (error) => {
-        const errorMessage =
-          error?.response?.data?.message || "Verification failed";
+        const errorMessage = getApiErrorMessage(error, "Verification failed");
 
         if (error?.response?.data?.expired) {
           toast.error("OTP has expired. Please request a new one.");
@@ -173,14 +206,14 @@ export const AppProvider = ({ children }) => {
       if (data?.token && data?.user?.isEmailVerified) {
         indexedStorage.setItem("token", data.token);
         indexedStorage.setItem("user", JSON.stringify(data.user));
-        setAuthHeader(data.token);
+        setAuthToken(data.token);
         toast.success("Login successful!");
       } else if (data?.success && !data?.user?.isEmailVerified) {
         toast.error("Please verify your email first!");
       }
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Login failed");
+      toast.error(getApiErrorMessage(error, "Login failed"));
     },
   });
 
@@ -197,9 +230,38 @@ export const AppProvider = ({ children }) => {
       return response.data;
     },
     onSuccess: (data) => {
+      toast.success(data?.message || "Verification code resent successfully!");
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to resend verification code.");
+      toast.error(getApiErrorMessage(error, "Failed to resend verification code."));
+    },
+  });
+
+  const { mutate: deleteAccount, isPending: isDeletingAccount } = useMutation({
+    mutationKey: ["deleteAccount"],
+    mutationFn: async () => {
+      const response = await apiClient.delete("/users/me");
+      return response.data;
+    },
+    onSuccess: () => {
+      indexedStorage.removeItem("token");
+      indexedStorage.removeItem("user");
+      indexedStorage.removeItem("pendingUser");
+      localStorage.removeItem("pendingEmail");
+      localStorage.removeItem("pendingEmailTimestamp");
+      if (currentUser?._id) {
+        localStorage.removeItem(`varta_notifications_${currentUser._id}`);
+      }
+      localStorage.removeItem("varta_notifications");
+      setAuthToken(null);
+      setAuthHeader(null);
+      setChatId(null);
+      setMessages([]);
+      queryClient.clear();
+      toast.success("Account deleted successfully");
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.message || "Failed to delete account");
     },
   });
 
@@ -220,6 +282,9 @@ export const AppProvider = ({ children }) => {
       indexedStorage.removeItem("token");
       indexedStorage.removeItem("user");
       indexedStorage.removeItem("pendingUser");
+      localStorage.removeItem("pendingEmail");
+      localStorage.removeItem("pendingEmailTimestamp");
+      setAuthToken(null);
       setAuthHeader(null);
       setChatId(null);
       setMessages([]);
@@ -237,7 +302,7 @@ export const AppProvider = ({ children }) => {
   } = useQuery({
     queryKey: ["user"],
     queryFn: async () => {
-      const token = indexedStorage.getItem("token");
+      const token = getStoredAuthToken();
       if (!token) return null;
       try {
         const response = await apiClient.get("/users/me");
@@ -246,12 +311,13 @@ export const AppProvider = ({ children }) => {
         if (error.response?.status === 401) {
           indexedStorage.removeItem("token");
           indexedStorage.removeItem("user");
+          setAuthToken(null);
           setAuthHeader(null);
         }
         return null;
       }
     },
-    enabled: isStorageReady && !!indexedStorage.getItem("token"),
+    enabled: isStorageReady && !!authToken,
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
@@ -259,7 +325,7 @@ export const AppProvider = ({ children }) => {
   const { data: blockedContacts = [], refetch: refetchBlockedContacts } = useQuery({
     queryKey: ["blockedContacts"],
     queryFn: async () => (await apiClient.get("/users/blocked")).data.contacts || [],
-    enabled: isStorageReady && !!indexedStorage.getItem("token"),
+    enabled: isStorageReady && !!authToken,
     staleTime: 2 * 60 * 1000,
   });
 
@@ -270,12 +336,12 @@ export const AppProvider = ({ children }) => {
   } = useQuery({
     queryKey: ["contacts"],
     queryFn: async () => {
-      const token = indexedStorage.getItem("token");
+      const token = getStoredAuthToken();
       if (!token) return [];
       const response = await apiClient.get("/users/contacts");
       return response.data.contacts || [];
     },
-    enabled: isStorageReady && !!indexedStorage.getItem("token"),
+    enabled: isStorageReady && !!authToken,
     staleTime: 2 * 60 * 1000,
     retry: 1,
   });
@@ -360,7 +426,7 @@ export const AppProvider = ({ children }) => {
       const response = await apiClient.get("/users/requests");
       return normalizeRequestsData(response.data);
     },
-    enabled: isStorageReady && !!indexedStorage.getItem("token"),
+    enabled: isStorageReady && !!authToken,
     staleTime: 30 * 1000,
   });
 
@@ -609,7 +675,7 @@ export const AppProvider = ({ children }) => {
       const response = await apiClient.get("/chat/all-chats");
       return response.data.chats || [];
     },
-    enabled: isStorageReady && !!indexedStorage.getItem("token"),
+    enabled: isStorageReady && !!authToken,
     staleTime: 2 * 60 * 1000,
   });
 
@@ -731,7 +797,15 @@ export const AppProvider = ({ children }) => {
       );
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      const details = data?.contact || variables;
+      queryClient.setQueryData(["contacts"], (previous = []) =>
+        previous.map((contact) =>
+          contact._id?.toString() === variables.contactId?.toString()
+            ? { ...contact, ...details, _id: contact._id }
+            : contact,
+        ),
+      );
       queryClient.invalidateQueries({ queryKey: ["contacts"] });
       queryClient.invalidateQueries({ queryKey: ["contactSearch"] });
       queryClient.invalidateQueries({ queryKey: ["getAllChat"] });
@@ -806,12 +880,26 @@ export const AppProvider = ({ children }) => {
     },
   });
 
+  const { mutate: updateContactDetails, isPending: isUpdatingContactDetails } = useMutation({
+    mutationKey: ["updateContactDetails"],
+    mutationFn: async ({ contactId, ...details }) =>
+      (await apiClient.patch(`/users/contacts/${contactId}`, details)).data,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["contacts"] });
+      queryClient.invalidateQueries({ queryKey: ["contactSearch"] });
+      queryClient.invalidateQueries({ queryKey: ["blockedContacts"] });
+    },
+    onError: (error) => {
+      toast.error(error.response?.data?.message || "Failed to update contact");
+    },
+  });
+
   // ============================================
   // MESSAGE MUTATIONS
   // ============================================
 
   // Send text message
-  const { mutate: sendMessage, isPending: isSendingMessage } = useMutation({
+  const { mutate: sendMessage, mutateAsync: sendMessageAsync, isPending: isSendingMessage } = useMutation({
     mutationKey: ["sendMessage"],
     mutationFn: async ({ chatId, content, type = "text", replyTo, forwardedFrom }) => {
       const response = await apiClient.post(`/message/${chatId}`, {
@@ -843,7 +931,7 @@ export const AppProvider = ({ children }) => {
   const { mutate: sendFileMessage, isPending: isSendingFileMessage } =
     useMutation({
       mutationKey: ["sendFileMessage"],
-      mutationFn: async ({ chatId, files, caption = "" }) => {
+      mutationFn: async ({ chatId, files, caption = "", replyTo }) => {
         const formData = new FormData();
 
         files.forEach((file) => {
@@ -852,6 +940,10 @@ export const AppProvider = ({ children }) => {
 
         if (caption) {
           formData.append("caption", caption);
+        }
+
+        if (replyTo) {
+          formData.append("replyTo", replyTo);
         }
 
         const firstFile = files[0];
@@ -1062,7 +1154,7 @@ export const AppProvider = ({ children }) => {
       const response = await apiClient.get("/message/unread/count");
       return response.data || { unreadCount: 0 };
     },
-    enabled: isStorageReady && !!indexedStorage.getItem("token"),
+    enabled: isStorageReady && !!authToken,
     staleTime: 30 * 1000,
   });
 
@@ -1074,13 +1166,16 @@ export const AppProvider = ({ children }) => {
     register,
     login,
     logout,
+    deleteAccount,
+    isDeletingAccount,
     isRegistering,
     isLoggingIn,
     registerError,
     loginError,
     isRegistered,
     isLoggedIn,
-    isAuthenticated: isStorageReady && !!indexedStorage.getItem("token"),
+    isAuthenticated: isStorageReady && !!authToken,
+    isStorageReady,
 
     // Email Verification
     emailVerification,
@@ -1151,6 +1246,7 @@ export const AppProvider = ({ children }) => {
     messages,
     setMessages,
     sendMessage,
+    sendMessageAsync,
     isSendingMessage,
     sendFileMessage,
     isSendingFileMessage,
@@ -1196,6 +1292,8 @@ export const AppProvider = ({ children }) => {
     // Profile
     updateProfile,
     isUpdatingProfile,
+    updateContactDetails,
+    isUpdatingContactDetails,
 
     // Unread Count
     unreadCountData,

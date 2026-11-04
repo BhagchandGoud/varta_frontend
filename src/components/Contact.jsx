@@ -37,6 +37,10 @@ import {
   FaDownload,
   FaStar,
   FaFlag,
+  FaEdit,
+  FaArchive,
+  FaVolumeMute,
+  FaVolumeUp,
 } from "react-icons/fa";
 import { AiFillAudio } from "react-icons/ai";
 import { IoIosArrowBack, IoIosMore } from "react-icons/io";
@@ -50,12 +54,92 @@ import AudioRecorder from "./AudioRecorder.jsx";
 import { compressImage } from "../utils/compressImage.js";
 
 const Contact = () => {
+  const {
+    currentUser,
+    logout,
+    isUserLoading,
+    contacts = [],
+    blockedContacts = [],
+    refetchBlockedContacts,
+    refetchContacts,
+    isContactsLoading,
+    contactSearchResults = [],
+    isContactSearchLoading,
+    searchTerm,
+    setSearchTerm,
+    debouncedSearchTerm,
+    blockedSearchResults = [],
+    isBlockedSearchLoading,
+    blockedSearchTerm,
+    setBlockedSearchTerm,
+    debouncedBlockedSearchTerm,
+    suggestionsResults = [],
+    isSuggestionsLoading,
+    suggestionsSearchTerm,
+    setSuggestionsSearchTerm,
+    debouncedSuggestionsSearchTerm,
+    createChat,
+    isCreatingChat,
+    chatId,
+    setChatId,
+    setSelectedReceiverId,
+    chat,
+    refetchChat,
+    isChatLoading,
+    deleteChat,
+    isDeletingChat,
+    clearChat,
+    isClearingChat,
+    sendMessage,
+    sendMessageAsync,
+    isSendingMessage,
+    sendFileMessage,
+    isSendingFileMessage,
+    messagesData,
+    isMessagesLoading,
+    refetchMessages,
+    markAllMessagesRead,
+    unreadCountData,
+    refetchUnreadCount,
+    refetchAllChats,
+    removeContact,
+    isRemovingContact,
+    blockContact,
+    isBlockingContact,
+    unblockContact,
+    isUnblockingContact,
+    updateProfile,
+    isUpdatingProfile,
+    updateContactDetails,
+    isUpdatingContactDetails,
+    deleteMessage,
+    isDeletingMessage,
+    editMessage,
+    toggleReaction,
+    reportMessage,
+    markMessageAsRead,
+    isMarkingMessageRead,
+    pendingRequests,
+    sentRequests,
+    refetchRequests,
+    isRequestsLoading,
+    addToContact,
+    rejectRequest,
+    isRejectRequest,
+    cancelRequest,
+    isCancelRequest,
+    requestsData,
+    deleteAccount,
+    isDeletingAccount,
+  } = useAuth();
+
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [messageInput, setMessageInput] = useState("");
   const [selectedContact, setSelectedContact] = useState(null);
   const [activeTab, setActiveTab] = useState(null);
   const [requestsSubTab, setRequestsSubTab] = useState('incoming');
   const [processingRequestId, setProcessingRequestId] = useState(null);
+  const [processingRequestAction, setProcessingRequestAction] = useState(null);
   const [isTyping, setIsTyping] = useState(false);
   const [isSelfTyping, setIsSelfTyping] = useState(false);
   const [me, setMe] = useState("");
@@ -64,9 +148,40 @@ const Contact = () => {
   const [pendingMessages, setPendingMessages] = useState(new Map());
   const [markedAsRead, setMarkedAsRead] = useState(new Set());
   const [notifications, setNotifications] = useState([]);
+
+  const notificationStorageKey = currentUser?._id
+    ? `varta_notifications_${currentUser._id}`
+    : "varta_notifications";
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(notificationStorageKey);
+      setNotifications(saved ? JSON.parse(saved) : []);
+    } catch {
+      setNotifications([]);
+    }
+  }, [notificationStorageKey]);
+
+  useEffect(() => {
+    try {
+      if (!currentUser?._id) {
+        localStorage.removeItem("varta_notifications");
+        setNotifications([]);
+        return;
+      }
+
+      localStorage.setItem(notificationStorageKey, JSON.stringify(notifications));
+    } catch (e) {
+      console.error("Failed to persist notifications", e);
+    }
+  }, [notifications, notificationStorageKey, currentUser?._id]);
   const [replyingTo, setReplyingTo] = useState(null);
   const [editingMessage, setEditingMessage] = useState(null);
   const [forwardingMessage, setForwardingMessage] = useState(null);
+  const [reportingMessage, setReportingMessage] = useState(null);
+  const [reportReason, setReportReason] = useState("spam");
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+  const [contactDetailsDraft, setContactDetailsDraft] = useState({ customName: "", notes: "" });
   const [previewMedia, setPreviewMedia] = useState(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const emojiList = ["😀", "😂", "😍", "😊", "😎", "😢", "😡", "😮", "😴", "🤔", "👍", "👎", "👏", "🙏", "❤️", "🔥", "🎉", "💯", "✨", "✅", "❌", "💬", "🚀", "🙌", "🤝", "🥳", "😅", "😉", "😘", "🤣", "😇", "🤗", "😱", "🤩", "😋", "🤦", "🤷", "💔", "⭐", "🎁", "🌟", "☕", "🍕", "🌈", "⚡", "💡", "🎵"];
@@ -180,78 +295,6 @@ const Contact = () => {
     selectedContactRef.current = selectedContact;
   }, [selectedContact]);
 
-  const {
-    currentUser,
-    logout,
-    isUserLoading,
-    contacts = [],
-    blockedContacts = [],
-    refetchBlockedContacts,
-    refetchContacts,
-    isContactsLoading,
-    contactSearchResults = [],
-    isContactSearchLoading,
-    searchTerm,
-    setSearchTerm,
-    debouncedSearchTerm,
-    blockedSearchResults = [],
-    isBlockedSearchLoading,
-    blockedSearchTerm,
-    setBlockedSearchTerm,
-    debouncedBlockedSearchTerm,
-    suggestionsResults = [],
-    isSuggestionsLoading,
-    suggestionsSearchTerm,
-    setSuggestionsSearchTerm,
-    debouncedSuggestionsSearchTerm,
-    createChat,
-    isCreatingChat,
-    chatId,
-    setChatId,
-    setSelectedReceiverId,
-    chat,
-    isChatLoading,
-    deleteChat,
-    isDeletingChat,
-    clearChat,
-    isClearingChat,
-    sendMessage,
-    isSendingMessage,
-    sendFileMessage,
-    isSendingFileMessage,
-    messagesData,
-    isMessagesLoading,
-    refetchMessages,
-    markAllMessagesRead,
-    unreadCountData,
-    refetchUnreadCount,
-    refetchAllChats,
-    removeContact,
-    isRemovingContact,
-    blockContact,
-    isBlockingContact,
-    unblockContact,
-    isUnblockingContact,
-    updateProfile,
-    isUpdatingProfile,
-    deleteMessage,
-    isDeletingMessage,
-    editMessage,
-    toggleReaction,
-    reportMessage,
-    markMessageAsRead,
-    isMarkingMessageRead,
-    pendingRequests,
-    sentRequests,
-    refetchRequests,
-    isRequestsLoading,
-    addToContact,
-    rejectRequest,
-    isRejectRequest,
-    cancelRequest,
-    isCancelRequest,
-    requestsData
-  } = useAuth();
 
   const handlerProfile = () => {
     setActiveTab("profile-tab");
@@ -301,7 +344,9 @@ const Contact = () => {
       chatId: chatId,
       files: Array.from(files),
       caption: `${files.length} file(s) attached`,
+      replyTo: replyingTo?._id,
     });
+    setReplyingTo(null);
 
     e.target.value = "";
   };
@@ -338,7 +383,9 @@ const Contact = () => {
       chatId: chatId,
       files: compressedImages, // sending compressed images
       caption: `${files.length} image(s) attached`,
+      replyTo: replyingTo?._id,
     });
+    setReplyingTo(null);
 
     e.target.value = "";
   };
@@ -359,6 +406,11 @@ const Contact = () => {
       }
     };
 
+    const handleDisconnect = () => {
+      hasJoined.current = false;
+      setIsTyping(false);
+    };
+
     const handleMe = (id) => {
       setMe(id);
     };
@@ -368,13 +420,19 @@ const Contact = () => {
     };
 
     const handleTyping = (data) => {
-      if (data.senderId === selectedContactRef.current?._id) {
+      if (
+        data?.senderId?.toString() ===
+        selectedContactRef.current?._id?.toString()
+      ) {
         setIsTyping(true);
       }
     };
 
     const handleStopTyping = (data) => {
-      if (data.senderId === selectedContactRef.current?._id) {
+      if (
+        data?.senderId?.toString() ===
+        selectedContactRef.current?._id?.toString()
+      ) {
         setIsTyping(false);
       }
     };
@@ -520,14 +578,22 @@ const Contact = () => {
         return;
       }
 
+      const readMessageId = messageId.toString();
+      const updatedMessageId = data.message?._id?.toString();
+
       setMessages((prevMessages) =>
         prevMessages.map((msg) => {
           const msgId = msg._id || msg.tempId;
-          if (msgId === messageId || msgId === data.message?._id) {
+          if (
+            msgId?.toString() === readMessageId ||
+            msgId?.toString() === updatedMessageId
+          ) {
             return {
               ...msg,
               status: data.status || "read",
-              readBy: data.message?.readBy || msg.readBy || [],
+              readBy: data.message?.readBy?.length
+                ? data.message.readBy
+                : msg.readBy || [],
               ...(data.message && {
                 ...data.message,
                 tempId: msg.tempId || data.message.tempId,
@@ -545,8 +611,8 @@ const Contact = () => {
         data.message?.receiver?._id ||
         data.message?.receiverId;
 
-      if (receiverId === currentUser?._id && senderId) {
-        if (selectedContactRef.current?._id === senderId) {
+      if (receiverId?.toString() === currentUser?._id?.toString() && senderId) {
+        if (selectedContactRef.current?._id?.toString() === senderId.toString()) {
           setUnreadCounts((prev) => ({ ...prev, [senderId]: 0 }));
         } else {
           setUnreadCounts((prev) => ({
@@ -557,7 +623,7 @@ const Contact = () => {
         refetchUnreadCount();
       }
 
-      if (senderId === currentUser?._id && receiverId) {
+      if (senderId?.toString() === currentUser?._id?.toString() && receiverId) {
         setUnreadCounts((prev) => ({
           ...prev,
           [receiverId]: Math.max(0, (prev[receiverId] || 0) - 1),
@@ -673,6 +739,7 @@ const Contact = () => {
     }
 
     socket.on("connect", handleConnect);
+    socket.on("disconnect", handleDisconnect);
     socket.on("me", handleMe);
     socket.on("online-users", handleOnlineUsers);
     socket.on("typing", handleTyping);
@@ -683,6 +750,7 @@ const Contact = () => {
     socket.on("profile-updated", handleProfileUpdated);
     socket.on("chat-updated", handleChatUpdated);
     socket.on("markMessage-read", handleMarkMessageRead);
+    socket.on("message-read", handleMarkMessageRead);
     socket.on("message-deleted", handleMessageDeleted);
     socket.on("message-edited", handleMessageUpdated);
     socket.on("reaction-updated", handleMessageReaction);
@@ -698,6 +766,7 @@ const Contact = () => {
 
     return () => {
       socket.off("connect", handleConnect);
+      socket.off("disconnect", handleDisconnect);
       socket.off("me", handleMe);
       socket.off("online-users", handleOnlineUsers);
       socket.off("typing", handleTyping);
@@ -708,6 +777,7 @@ const Contact = () => {
       socket.off("profile-updated", handleProfileUpdated);
       socket.off("chat-updated", handleChatUpdated);
       socket.off("markMessage-read", handleMarkMessageRead);
+      socket.off("message-read", handleMarkMessageRead);
       socket.off("message-deleted", handleMessageDeleted);
       socket.off("message-edited", handleMessageUpdated);
       socket.off("reaction-updated", handleMessageReaction);
@@ -728,10 +798,10 @@ const Contact = () => {
     if (isMarkingInProgress.current) return;
 
     const unreadMessages = messages.filter((msg) => {
+      const receiverId =
+        msg.receiver?._id || msg.receiverId || msg.receiver;
       const isReceiver =
-        msg.receiver === currentUser._id ||
-        msg.receiver?._id === currentUser._id ||
-        msg.receiverId === currentUser._id;
+        receiverId?.toString() === currentUser._id.toString();
 
       const isUnread = msg.status !== "read";
 
@@ -786,7 +856,23 @@ const Contact = () => {
 
   useEffect(() => {
     if (messagesData?.messages) {
-      setMessages(messagesData.messages);
+      setMessages((currentMessages) => {
+        const currentMessageMap = new Map();
+
+        for (const current of currentMessages) {
+          const key = (current?._id || current?.tempId)?.toString();
+          if (key) currentMessageMap.set(key, current);
+        }
+
+        return messagesData.messages.map((message) => {
+          const key = (message?._id || message?.tempId)?.toString();
+          const currentMessage = key ? currentMessageMap.get(key) : undefined;
+
+          return currentMessage?.status === "read" && message.status !== "read"
+            ? { ...message, status: "read", readBy: currentMessage.readBy }
+            : message;
+        });
+      });
     }
   }, [messagesData]);
 
@@ -943,7 +1029,7 @@ const Contact = () => {
     });
 
     try {
-      const result = await sendMessage({
+      const result = await sendMessageAsync({
         chatId: chatId,
         content: currentInputText,
         type: "text",
@@ -984,8 +1070,20 @@ const Contact = () => {
     setActiveTab(null);
   };
 
+  useEffect(() => {
+    if (!activeTab) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") closeTab();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [activeTab]);
+
   const handleContactClick = (contact) => {
     setSelectedContact(contact);
+    setIsTyping(false);
+    setIsSelfTyping(false);
+    setContactDetailsDraft({ customName: contact.customName || "", notes: contact.notes || "" });
     setSelectedReceiverId(contact?._id);
     processedMessageIds.current = new Set();
     isMarkingInProgress.current = false;
@@ -1128,6 +1226,23 @@ const Contact = () => {
     });
   };
 
+  const handleDeleteAccount = () => {
+    if (
+      window.confirm(
+        "Are you sure you want to permanently delete your account? This action cannot be undone and will delete all your chats, messages, and contact data."
+      )
+    ) {
+      deleteAccount(undefined, {
+        onSuccess: () => {
+          navigate("/login");
+        },
+        onError: (err) => {
+          toast.error(err?.response?.data?.message || "Failed to delete account");
+        },
+      });
+    }
+  };
+
   const handleSaveProfile = (profileData) => {
     updateProfile(profileData, {
       onSuccess: (data) => {
@@ -1185,20 +1300,20 @@ const Contact = () => {
       processingMessageRef.current.add(messageKey);
 
       setMarkedAsRead((prev) => {
-        if (prev.has(message._id)) {
+        if (prev.has(message?._id)) {
           processingMessageRef.current.delete(messageKey);
           return prev;
         }
         const next = new Set(prev);
-        next.add(message._id);
+        next.add(message?._id);
         return next;
       });
 
-      markMessageAsRead(message._id, {
+      markMessageAsRead(message?._id, {
         onSuccess: () => {
           setMessages((prev) =>
             prev.map((msg) =>
-              msg._id === message._id || msg.tempId === message._id
+              msg._id === message?._id || msg.tempId === message?._id
                 ? { ...msg, status: "read" }
                 : msg,
             ),
@@ -1211,7 +1326,7 @@ const Contact = () => {
         },
         onError: (error) => {
           setMarkedAsRead((prev) => {
-            if (!prev.has(message._id)) return prev;
+            if (!prev.has(message?._id)) return prev;
             const next = new Set(prev);
             next.delete(message._id);
             return next;
@@ -1224,15 +1339,15 @@ const Contact = () => {
 
   // ============ FIXED DELETE MESSAGE HANDLER ============
   const handleDeleteMessage = (messageToDelete) => {
-    const messageId = messageToDelete?._id || messageToDelete?.tempId;
-    if (!messageId) {
-      toast.error("Message ID not found");
+    if (!messageToDelete) {
+      toast.error("Message not found");
       closeContextMenu();
       return;
     }
 
-    if (!messageToDelete) {
-      toast.error("Message not found");
+    const messageId = messageToDelete._id;
+    if (!messageId) {
+      toast.error("This message is still sending. Try again once it has been sent.");
       closeContextMenu();
       return;
     }
@@ -1308,7 +1423,9 @@ const Contact = () => {
         },
         onError: (error) => {
           toast.error(
-            error?.response?.data?.message || "Failed to delete message",
+            error?.response?.data?.message ||
+              error?.response?.data?.error?.message ||
+              "Could not delete message. Check your connection and try again.",
           );
           if (chatId) {
             refetchMessages?.();
@@ -1334,7 +1451,7 @@ const Contact = () => {
     closeContextMenu();
     setSelectedMessage(null);
 
-    const mediaUrl = message?.fileDetails?.url;
+    const mediaUrl = message?.fileDetails?.originalUrl || message?.fileDetails?.url;
     if (mediaUrl) {
       try {
         if (
@@ -1372,7 +1489,7 @@ const Contact = () => {
     closeContextMenu();
     setSelectedMessage(null);
 
-    const mediaUrl = message?.fileDetails?.url;
+    const mediaUrl = message?.fileDetails?.originalUrl || message?.fileDetails?.url;
     if (mediaUrl) {
       try {
         const response = await fetch(mediaUrl);
@@ -1441,7 +1558,8 @@ const Contact = () => {
   };
 
   const openMediaPreview = (message) => {
-    if (message?.fileDetails?.url) setPreviewMedia(message);
+    const mediaUrl = message?.fileDetails?.originalUrl || message?.fileDetails?.url;
+    if (mediaUrl) setPreviewMedia(message);
   };
 
   const handleStarMessage = async (message) => {
@@ -1457,8 +1575,20 @@ const Contact = () => {
     }
   };
 
+  const togglePinMessage = async (message) => {
+    if (!chatId || !message?._id) return;
+    const pinned = currentChat?.pinnedMessages?.some((id) => id.toString() === message._id.toString());
+    try {
+      await apiClient[pinned ? "delete" : "post"](`/chat/${chatId}/pin/${message._id}`);
+      await refetchChat?.();
+      toast.success(pinned ? "Message unpinned" : "Message pinned");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not update pin");
+    }
+  };
+
   const isMessagePinned = (message) =>
-    message?._id && (selectedContact?.starredMessages || []).some(
+    message?._id && (currentChat?.pinnedMessages || []).some(
       (id) => id.toString() === message._id.toString(),
     );
 
@@ -1472,15 +1602,63 @@ const Contact = () => {
 
   const handleReportMessage = async (message) => {
     closeContextMenu();
-    const reason = window.prompt("Choose a reason: spam, harassment, hate, violence, scam, or other", "spam");
-    if (!reason) return;
+    if (message?._id) setReportingMessage(message);
+  };
+
+  const submitMessageReport = () => {
+    if (!reportingMessage?._id) return;
     reportMessage(
-      { messageId: message._id, reason: reason.trim().toLowerCase() },
+      { messageId: reportingMessage._id, reason: reportReason },
       {
-        onSuccess: () => toast.success("Report submitted"),
+        onSuccess: () => {
+          toast.success("Report submitted");
+          setReportingMessage(null);
+        },
         onError: (error) => toast.error(error.response?.data?.message || "Could not submit report"),
       },
     );
+  };
+
+  const retryFailedMessage = (message) => {
+    if (!message?.content?.trim() || !chatId) return;
+    sendMessage(
+      { chatId, content: message.content, type: message.type || "text", replyTo: message.replyTo?._id, forwardedFrom: message.forwardedFrom?._id || message.forwardedFrom },
+      {
+        onSuccess: () => {
+          setMessages((prev) => prev.filter((item) => item.tempId !== message.tempId));
+        },
+        onError: () => toast.error("Retry failed"),
+      },
+    );
+  };
+
+  const saveContactDetails = () => {
+    if (!selectedContact?._id) return;
+    const contactId = selectedContact._id;
+    updateContactDetails(
+      { contactId, ...contactDetailsDraft },
+      {
+        onSuccess: (data) => {
+          const updated = data?.contact;
+          setSelectedContact((contact) => {
+            if (!contact?._id || contact._id.toString() !== contactId.toString()) return contact;
+            return { ...contact, ...(updated || contactDetailsDraft), _id: contact._id };
+          });
+          toast.success("Contact details updated");
+        },
+      },
+    );
+  };
+
+  const toggleContactPreference = (field, value, muteUntil) => {
+    if (!selectedContact?._id) return;
+    const contactId = selectedContact._id;
+    updateContactDetails({ contactId, [field]: value, ...(muteUntil ? { muteUntil } : {}) }, {
+      onSuccess: (data) => setSelectedContact((contact) => {
+        if (!contact?._id || contact._id.toString() !== contactId.toString()) return contact;
+        return { ...contact, ...data?.contact, [field]: value, _id: contact._id };
+      }),
+    });
   };
 
   const forwardToContact = async (contact) => {
@@ -1492,7 +1670,7 @@ const Contact = () => {
       if (!targetChatId) throw new Error("Chat could not be created");
       await apiClient.post(`/message/${targetChatId}`, {
         content: forwardingMessage.content || "",
-        type: "text",
+        type: forwardingMessage.type || "text",
         forwardedFrom: forwardingMessage._id,
       });
       toast.success(`Forwarded to ${contact.username}`);
@@ -1510,8 +1688,14 @@ const Contact = () => {
   // CONTACT DISPLAY LOGIC
 
   const showBlockedView = activeTab === "blocked-users";
+  const currentChat = chat?.chat || chat;
+  const selectedContactName = selectedContact?.customName || selectedContact?.username;
 
   const visibleContacts = contacts.filter(
+    (contact) => contact.status !== "blocked" && (!showFavoritesOnly || contact.isFavorite),
+  );
+
+  const availableForwardContacts = contacts.filter(
     (contact) => contact.status !== "blocked",
   );
 
@@ -1521,21 +1705,24 @@ const Contact = () => {
         return blockedSearchResults;
       }
       return blockedContacts;
-    } else {
-      if (debouncedSearchTerm.trim()) {
-        return contactSearchResults;
-      }
-      return visibleContacts;
     }
+
+    const baseContacts = debouncedSearchTerm.trim()
+      ? contactSearchResults
+      : visibleContacts;
+
+    return baseContacts.filter(
+      (contact) => contact.status !== "blocked" && (!showFavoritesOnly || contact.isFavorite),
+    );
   }, [
     showBlockedView,
     debouncedSearchTerm,
     debouncedBlockedSearchTerm,
     contactSearchResults,
+    visibleContacts,
     blockedSearchResults,
     blockedContacts,
-    visibleContacts,
-    blockedContacts,
+    showFavoritesOnly,
   ]);
 
   const filteredSuggestionsResults = useMemo(() => {
@@ -1570,9 +1757,9 @@ const Contact = () => {
   const notificationList = notifications;
   const unreadNotificationCount = notifications.filter((item) => item.unread).length;
   const pinnedMessages = useMemo(() => {
-    const pinnedIds = new Set((selectedContact?.starredMessages || []).map((id) => id.toString()));
+    const pinnedIds = new Set((currentChat?.pinnedMessages || []).map((id) => id.toString()));
     return messages.filter((message) => message._id && pinnedIds.has(message._id.toString()));
-  }, [messages, selectedContact]);
+  }, [messages, currentChat]);
   const messagesWithDaySeparators = useMemo(() => {
     const today = new Date();
     const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -1629,7 +1816,9 @@ const Contact = () => {
       chatId: chatId,
       files: [audioFile],
       caption: `Voice message (${duration}s)`,
+      replyTo: replyingTo?._id,
     });
+    setReplyingTo(null);
 
     setShowAudioRecorder(false);
     toast.success(`Voice message sent (${duration}s)`);
@@ -1705,6 +1894,13 @@ const Contact = () => {
               <RiUserAddFill />
             </button>
             <button
+              className={`icon-btn ${showFavoritesOnly ? "active" : ""}`}
+              title="Favorite Contacts"
+              onClick={() => setShowFavoritesOnly((value) => !value)}
+            >
+              <FaStar />
+            </button>
+            <button
               className={`icon-btn ${activeTab === "chat-menu-dropdown" ? "active" : ""}`}
               title="Settings"
               onClick={() => handleTab("chat-menu-dropdown")}
@@ -1712,7 +1908,9 @@ const Contact = () => {
               <FaEllipsisV />
             </button>
             {activeTab === "chat-menu-dropdown" && (
-              <div className="chat-menu-dropdown global-menu">
+              <>
+                <div className="popover-backdrop" onClick={closeTab} />
+                <div className="chat-menu-dropdown global-menu">
                 <div className="chat-menu-header">
                   <h4>Settings</h4>
                   <button onClick={closeTab}>✕</button>
@@ -1768,6 +1966,7 @@ const Contact = () => {
                   </button>
                 </div>
               </div>
+              </>
             )}
           </div>
         </div>
@@ -1861,8 +2060,8 @@ const Contact = () => {
                       <div className="contact-name-row">
                         <div className="name-wrapper">
                           <h4 className="contact-name flex gap-1">
-                            {contact.username}
-                            <MdVerified className="verified-badge-small" />
+                            {contact.customName || contact.username}
+                            {contact.isEmailVerified && <MdVerified className="verified-badge-small" title="Verified account" />}
                           </h4>
                         </div>
                       </div>
@@ -1933,12 +2132,12 @@ const Contact = () => {
                   onClick={() => handleTab("contact-info-side-bar")}
                 >
                   <div className="chat-contact-name-row">
-                    <h3>{selectedContact?.username}</h3>
-                    <MdVerified className="verified-badge-small" />
+                    <h3>{selectedContactName}</h3>
+                    {selectedContact?.isEmailVerified && <MdVerified className="verified-badge-small" title="Verified account" />}
                   </div>
                   <p className="chat-contact-status">
                     {showTypingIndicator ? (
-                      <span className="typing-indicator">{selectedContact?.username} is typing...</span>
+                      <span className="typing-indicator">{selectedContactName} is typing...</span>
                     ) : showSelfTypingIndicator ? (
                       <span className="typing-indicator">You are typing...</span>
                     ) : (
@@ -1966,7 +2165,9 @@ const Contact = () => {
                 </button>
 
                 {activeTab === "menu-button" && (
-                  <div className="chat-menu-dropdown">
+                  <>
+                    <div className="popover-backdrop" onClick={closeTab} />
+                    <div className="chat-menu-dropdown">
                     <div className="chat-menu-header">
                       <h4>Chat Options</h4>
                       <button onClick={() => setActiveTab(null)}>✕</button>
@@ -1993,6 +2194,27 @@ const Contact = () => {
                       </button>
                       <button
                         className="menu-item"
+                        onClick={() => {
+                          const archived = currentChat?.archivedBy?.some((id) => id.toString() === currentUser?._id?.toString());
+                          apiClient.patch(`/chat/${chatId}/${archived ? "unarchive" : "archive"}`)
+                            .then(() => {
+                              refetchAllChats();
+                              setActiveTab(null);
+                              toast.success(archived ? "Chat unarchived" : "Chat archived");
+                            })
+                            .catch((error) => toast.error(error.response?.data?.message || "Could not update archive"));
+                        }}
+                      >
+                        <FaArchive /> {currentChat?.archivedBy?.some((id) => id.toString() === currentUser?._id?.toString()) ? "Unarchive Chat" : "Archive Chat"}
+                      </button>
+                      <button
+                        className="menu-item"
+                        onClick={() => toggleContactPreference("isMuted", !selectedContact?.isMuted, !selectedContact?.isMuted ? new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString() : null)}
+                      >
+                        {selectedContact?.isMuted ? <FaVolumeUp /> : <FaVolumeMute />} {selectedContact?.isMuted ? "Unmute Chat" : "Mute Chat"}
+                      </button>
+                      <button
+                        className="menu-item"
                         onClick={handleDeleteChat}
                         disabled={isDeletingChat || isClearingChat}
                       >
@@ -2007,6 +2229,7 @@ const Contact = () => {
                       </button>
                     </div>
                   </div>
+                  </>
                 )}
               </div>
             </div>
@@ -2027,7 +2250,7 @@ const Contact = () => {
                           {message.type === "text" ? message.content : message.fileDetails?.fileName || `${message.type} message`}
                         </span>
                       </button>
-                      <button type="button" className="pinned-message-unpin" aria-label="Unpin message" onClick={() => handleStarMessage(message)}>
+                      <button type="button" className="pinned-message-unpin" aria-label="Unpin message" onClick={() => togglePinMessage(message)}>
                         <FaTimes />
                       </button>
                     </div>
@@ -2125,7 +2348,7 @@ const Contact = () => {
                             <button type="button" className="message-image" onClick={() => openMediaPreview(message)} aria-label="Preview image">
                               <img
                                 src={
-                                  message.fileDetails?.url || "https://as.jpg"
+                                  message.fileDetails?.previewUrl || message.fileDetails?.url || "https://as.jpg"
                                 }
                                 alt="Content visual"
                                 loading="lazy"
@@ -2142,8 +2365,8 @@ const Contact = () => {
                                 </div>
                                 <div className="audio-controls-section">
                                   <audio
-                                    key={message.fileDetails?.url || message._id}
-                                    src={message.fileDetails?.url}
+                                    key={message.fileDetails?.originalUrl || message.fileDetails?.url || message._id}
+                                    src={message.fileDetails?.originalUrl || message.fileDetails?.url}
                                     controls
                                     controlsList="nodownload"
                                     preload="metadata"
@@ -2175,7 +2398,7 @@ const Contact = () => {
                           message.type === "video" ? (
                             <div className="message-video">
                               <video controls preload="metadata">
-                                <source src={message.fileDetails?.url} />
+                                <source src={message.fileDetails?.previewUrl || message.fileDetails?.url} />
                               </video>
                             </div>
                           ) : /* FILE/DOCUMENT MESSAGE */
@@ -2206,13 +2429,27 @@ const Contact = () => {
                           {message.forwardedFrom && <span className="message-forwarded-label">Forwarded</span>}
                           {message.isEdited && <span className="message-edited-label">Edited</span>}
                           {message.reactions?.length > 0 && (
-                            <div className="message-reactions">{message.reactions.map((reaction) => <span key={reaction._id || `${reaction.user}-${reaction.emoji}`}>{reaction.emoji}</span>)}</div>
+                            <div className="message-reactions">
+                              {message.reactions.map((reaction) => (
+                                <span
+                                  key={reaction._id || `${reaction.user}-${reaction.emoji}`}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleReaction(message, reaction.emoji);
+                                  }}
+                                  style={{ cursor: "pointer" }}
+                                  title={`Toggle ${reaction.emoji}`}
+                                >
+                                  {reaction.emoji}
+                                </span>
+                              ))}
+                            </div>
                           )}
 
                           {isFailed && (
-                            <span className="message-error">
-                              Failed to send
-                            </span>
+                            <button type="button" className="message-error retry-message" onClick={(event) => { event.stopPropagation(); retryFailedMessage(message); }}>
+                              Failed to send - Retry
+                            </button>
                           )}
                         </div>
                         <div className="message-footer">
@@ -2323,7 +2560,9 @@ const Contact = () => {
                 </button>
               </div>
 
-              <div className="input-wrapper">
+              <div
+                className={`input-wrapper ${isSendingFileMessage ? "uploading" : ""}`}
+              >
                 <input
                   type="text"
                   placeholder={
@@ -2365,6 +2604,8 @@ const Contact = () => {
 
             {/* Contact Info Sidebar */}
             {activeTab === "contact-info-side-bar" && (
+              <>
+              <div className="side-panel-backdrop" onClick={closeTab} />
               <div className="contact-info-sidebar">
                 <div className="info-header">
                   <h3>Contact Info</h3>
@@ -2376,10 +2617,10 @@ const Contact = () => {
                       selectedContact?.profileImage ||
                       "https://i.pinimg.com/736x/db/ae/be/dbaebea70c8a97b1798792b00edd49c2.jpg"
                     }
-                    alt={selectedContact?.username}
+                    alt={selectedContactName}
                     className="info-avatar"
                   />
-                  <h2>{selectedContact?.username}</h2>
+                  <h2>{selectedContactName}</h2>
                   <p className="info-username">@{selectedContact?.username}</p>
 
                   <div className="info-section">
@@ -2422,6 +2663,37 @@ const Contact = () => {
                     )}
                   </div>
 
+                  <div className="info-section contact-details-editor">
+                    <h4>Contact details</h4>
+                    <label>
+                      Custom name
+                      <input
+                        value={contactDetailsDraft.customName}
+                        maxLength={50}
+                        onChange={(event) => setContactDetailsDraft((draft) => ({ ...draft, customName: event.target.value }))}
+                        placeholder={selectedContact?.username}
+                      />
+                    </label>
+                    <label>
+                      Private note
+                      <textarea
+                        value={contactDetailsDraft.notes}
+                        maxLength={200}
+                        onChange={(event) => setContactDetailsDraft((draft) => ({ ...draft, notes: event.target.value }))}
+                        placeholder="Add a private note"
+                      />
+                    </label>
+                    <button type="button" className="info-action" onClick={saveContactDetails} disabled={isUpdatingContactDetails}>
+                      Save details
+                    </button>
+                    <button type="button" className="info-action" onClick={() => toggleContactPreference("isFavorite", !selectedContact?.isFavorite)}>
+                      <FaStar /> {selectedContact?.isFavorite ? "Remove from favorites" : "Add to favorites"}
+                    </button>
+                    <button type="button" className="info-action" onClick={() => toggleContactPreference("isMuted", !selectedContact?.isMuted)}>
+                      {selectedContact?.isMuted ? <FaVolumeUp /> : <FaVolumeMute />} {selectedContact?.isMuted ? "Unmute contact" : "Mute contact"}
+                    </button>
+                  </div>
+
                   <div className="info-actions">
                     <button
                       className="info-action danger"
@@ -2440,6 +2712,7 @@ const Contact = () => {
                   </div>
                 </div>
               </div>
+              </>
             )}
           </>
         ) : (
@@ -2516,6 +2789,18 @@ const Contact = () => {
               ✕
             </button>
           </div>
+          <div className="context-menu-reactions">
+            {["❤️", "😂", "👍", "😮", "😢", "🔥"].map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                className="context-menu-reaction-btn"
+                onClick={() => handleReaction(contextMenu.message, emoji)}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
           <div className="context-menu-items">
             <button
               className="context-menu-item"
@@ -2531,6 +2816,15 @@ const Contact = () => {
               <FaForward className="context-menu-icon" />
               <span>Forward</span>
             </button>
+            {((contextMenu.message?.sender?._id || contextMenu.message?.senderId || contextMenu.message?.sender)?.toString() === currentUser?._id?.toString()) && contextMenu.message?.type === "text" && !contextMenu.message?.isDeletedForEveryone && (
+              <button
+                className="context-menu-item"
+                onClick={() => handleEditMessage(contextMenu.message)}
+              >
+                <FaEdit className="context-menu-icon" />
+                <span>Edit</span>
+              </button>
+            )}
             
             <button
               className="context-menu-item"
@@ -2552,7 +2846,14 @@ const Contact = () => {
               onClick={() => handleStarMessage(contextMenu.message)}
             >
               <FaStar className="context-menu-icon" />
-              <span>{isMessagePinned(contextMenu.message) ? "Unpin" : "Star"}</span>
+              <span>Star</span>
+            </button>
+            <button
+              className="context-menu-item"
+              onClick={() => togglePinMessage(contextMenu.message)}
+            >
+              <FaStar className="context-menu-icon" />
+              <span>{isMessagePinned(contextMenu.message) ? "Unpin" : "Pin"}</span>
             </button>
             <button
               className="context-menu-item danger"
@@ -2610,17 +2911,21 @@ const Contact = () => {
                     request={request}
                     type="incoming"
                     isProcessing={processingRequestId === request._id}
+                    processingAction={processingRequestId === request._id ? processingRequestAction : null}
                     onAccept={() => {
                       setProcessingRequestId(request._id);
+                      setProcessingRequestAction("accept");
                       addToContact(request._id, {
                         onSuccess: () => {
                           setProcessingRequestId(null);
+                          setProcessingRequestAction(null);
                           refetchRequests();
                           refetchContacts();
                           toast.success("Contact added successfully!");
                         },
                         onError: (error) => {
                           setProcessingRequestId(null);
+                          setProcessingRequestAction(null);
                           const msg = error?.response?.data?.message || "Failed to accept request";
                           toast.error(msg);
                         }
@@ -2628,14 +2933,17 @@ const Contact = () => {
                     }}
                     onReject={() => {
                       setProcessingRequestId(request._id);
+                      setProcessingRequestAction("reject");
                       rejectRequest(request._id, {
                         onSuccess: () => {
                           setProcessingRequestId(null);
+                          setProcessingRequestAction(null);
                           refetchRequests();
                           toast.success("Request rejected");
                         },
                         onError: (error) => {
                           setProcessingRequestId(null);
+                          setProcessingRequestAction(null);
                           const msg = error?.response?.data?.message || "Failed to reject request";
                           toast.error(msg);
                         }
@@ -2654,16 +2962,20 @@ const Contact = () => {
                     request={request}
                     type="outgoing"
                     isProcessing={processingRequestId === request._id}
+                    processingAction={processingRequestId === request._id ? processingRequestAction : null}
                     onCancel={() => {
                       setProcessingRequestId(request._id);
+                      setProcessingRequestAction("cancel");
                       cancelRequest(request._id, {
                         onSuccess: () => {
                           setProcessingRequestId(null);
+                          setProcessingRequestAction(null);
                           refetchRequests();
                           toast.success("Request cancelled");
                         },
                         onError: (error) => {
                           setProcessingRequestId(null);
+                          setProcessingRequestAction(null);
                           const msg = error?.response?.data?.message || "Failed to cancel request";
                           toast.error(msg);
                         }
@@ -2679,7 +2991,8 @@ const Contact = () => {
       )}
 
       {activeTab === "settings-panel" && (
-        <div className="settings-panel">
+        <div className="settings-panel-backdrop" onClick={closeTab}>
+        <div className="settings-panel" onClick={(event) => event.stopPropagation()}>
           <div className="settings-header">
             <h3>Settings</h3>
             <button onClick={() => setActiveTab(null)}>✕</button>
@@ -2720,6 +3033,17 @@ const Contact = () => {
                 <div className="setting-row">
                   <span>Language</span>
                   <strong>English</strong>
+                </div>
+                <div className="setting-row" style={{ marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--border-color)" }}>
+                  <button
+                    type="button"
+                    className="info-action danger"
+                    style={{ width: "100%", justifyContent: "center" }}
+                    onClick={handleDeleteAccount}
+                    disabled={isDeletingAccount}
+                  >
+                    <FaTrash /> {isDeletingAccount ? "Deleting Account..." : "Delete Account"}
+                  </button>
                 </div>
               </div>
             )}
@@ -2767,6 +3091,7 @@ const Contact = () => {
             )}
           </div>
         </div>
+        </div>
       )}
 
       {forwardingMessage && (
@@ -2775,13 +3100,31 @@ const Contact = () => {
           <div className="requests-header"><h3>Forward message</h3><button type="button" onClick={() => setForwardingMessage(null)}>×</button></div>
           <p className="forward-preview">{forwardingMessage.content || "Attachment"}</p>
           <div className="requests-list">
-            {visibleContacts.length ? visibleContacts.map((contact) => (
+            {availableForwardContacts.length ? availableForwardContacts.map((contact) => (
               <button type="button" key={contact._id} className="request-item forward-contact" onClick={() => forwardToContact(contact)}>
                 <img src={contact.profileImage || "https://i.pinimg.com/736x/db/ae/be/dbaebea70c8a97b1798792b00edd49c2.jpg"} alt="" className="request-avatar" />
                 <span className="forward-contact-name">{contact.customName || contact.username}</span><span className="forward-arrow">›</span>
               </button>
             )) : <div className="no-requests">No contacts available to forward to.</div>}
           </div>
+          </div>
+        </div>
+      )}
+
+      {reportingMessage && (
+        <div className="forward-overlay" role="dialog" aria-modal="true" onClick={() => setReportingMessage(null)}>
+          <div className="forward-dialog report-dialog" onClick={(event) => event.stopPropagation()}>
+            <div className="requests-header"><h3>Report message</h3><button type="button" onClick={() => setReportingMessage(null)}>×</button></div>
+            <p className="forward-preview">Choose the reason for reporting this message.</p>
+            <select value={reportReason} onChange={(event) => setReportReason(event.target.value)} aria-label="Report reason">
+              <option value="spam">Spam</option>
+              <option value="harassment">Harassment</option>
+              <option value="hate">Hate</option>
+              <option value="violence">Violence</option>
+              <option value="scam">Scam</option>
+              <option value="other">Other</option>
+            </select>
+            <button type="button" className="info-action danger" onClick={submitMessageReport}>Submit report</button>
           </div>
         </div>
       )}
@@ -2795,11 +3138,11 @@ const Contact = () => {
             </div>
             <div className="media-preview-content">
               {previewMedia.type === "image" ? (
-                <img src={previewMedia.fileDetails.url} alt={previewMedia.fileDetails.fileName || "Preview"} />
+                <img src={previewMedia.fileDetails?.originalUrl || previewMedia.fileDetails?.url} alt={previewMedia.fileDetails?.fileName || "Preview"} />
               ) : previewMedia.type === "video" ? (
-                <video src={previewMedia.fileDetails.url} controls autoPlay />
+                <video src={previewMedia.fileDetails?.originalUrl || previewMedia.fileDetails?.url} controls autoPlay />
               ) : previewMedia.type === "audio" ? (
-                <audio src={previewMedia.fileDetails.url} controls autoPlay />
+                <audio src={previewMedia.fileDetails?.originalUrl || previewMedia.fileDetails?.url} controls autoPlay />
               ) : (
                 <div className="media-document-preview"><FaFile /><span>{previewMedia.fileDetails?.fileName || "Document"}</span></div>
               )}
@@ -2839,7 +3182,7 @@ const Contact = () => {
 };
 
 // ============ REQUEST ITEM COMPONENT ============
-const RequestItem = ({ request, type, isProcessing, onAccept, onReject, onCancel }) => {
+const RequestItem = ({ request, type, isProcessing, processingAction, onAccept, onReject, onCancel }) => {
   // For incoming requests, the user is request.user (the sender)
   // For outgoing requests, the user is request.contact (the receiver)
   const user = type === 'incoming' ? request.user : request.contact;
@@ -2869,15 +3212,15 @@ const RequestItem = ({ request, type, isProcessing, onAccept, onReject, onCancel
         {type === 'incoming' ? (
           <>
             <button className="request-accept" onClick={onAccept} disabled={isProcessing}>
-              <FaCheck /> {isProcessing ? "Accepting..." : "Accept"}
+              <FaCheck /> {processingAction === "accept" ? "Accepting..." : "Accept"}
             </button>
             <button className="request-reject" onClick={onReject} disabled={isProcessing}>
-              <FaTimes /> {isProcessing ? "Rejecting..." : "Reject"}
+              <FaTimes /> {processingAction === "reject" ? "Rejecting..." : "Reject"}
             </button>
           </>
         ) : (
           <button className="request-cancel" onClick={onCancel} disabled={isProcessing}>
-            <FaTimes /> {isProcessing ? "Cancelling..." : "Cancel"}
+            <FaTimes /> {processingAction === "cancel" ? "Cancelling..." : "Cancel"}
           </button>
         )}
       </div>

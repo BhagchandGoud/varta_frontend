@@ -1,6 +1,7 @@
 // components/ProfileOverlay.jsx
 import React, { useEffect, useRef, useState } from 'react';
 import { FaTimes, FaUser, FaEnvelope, FaInfoCircle, FaImage } from 'react-icons/fa';
+import toast from 'react-hot-toast';
 import "../css/contact.css";
 
 const fallbackAvatar = "https://i.pinimg.com/736x/db/ae/be/dbaebea70c8a97b1798792b00edd49c2.jpg";
@@ -47,6 +48,10 @@ const ProfileOverlay = ({ user, onClose, onSave, isSaving = false }) => {
     const username = form.username.trim();
 
     if (!username) return;
+    if (username.length < 3) {
+      toast.error("Username must be at least 3 characters");
+      return;
+    }
 
     onSave?.({
       username,

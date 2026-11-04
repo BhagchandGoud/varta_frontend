@@ -27,7 +27,7 @@ import { indexedStorage } from "../utils/indexedStorage.js";
 
 // Constants
 const LOCATION_CONFIG = {
-  MAX_DISTANCE: 10, // km
+  MAX_DISTANCE: 25, // km
   HIGH_ACCURACY: true,
   TIMEOUT: 15000,
   MAX_AGE: 30000,
@@ -278,7 +278,7 @@ const ProfileSuggestionsOverlay = ({
   }, [initializeSocket, cleanupListeners]);
 
   // ============ SHARE LOCATION ============
-  const shareLocation = useCallback(() => {
+  const shareLocation = useCallback(async () => {
     setLocationError(null);
     setLocationShared(false);
     setNearbyUsers([]);
@@ -356,7 +356,7 @@ const ProfileSuggestionsOverlay = ({
         if (transformed.length > 0) {
           toast.success(`Found ${transformed.length} nearby ${transformed.length === 1 ? 'user' : 'users'}`);
         } else {
-          toast("No nearby users found within 10km");
+          toast("No nearby users found within 25km");
         }
       };
 
@@ -412,15 +412,19 @@ const ProfileSuggestionsOverlay = ({
       toast.error(message);
     };
 
-    navigator.geolocation.getCurrentPosition(
-      locationSuccess,
-      locationErrorHandler,
-      {
-        enableHighAccuracy: LOCATION_CONFIG.HIGH_ACCURACY,
-        timeout: LOCATION_CONFIG.TIMEOUT,
-        maximumAge: LOCATION_CONFIG.MAX_AGE,
-      }
-    );
+    try {
+      navigator.geolocation.getCurrentPosition(
+        locationSuccess,
+        locationErrorHandler,
+        {
+          enableHighAccuracy: LOCATION_CONFIG.HIGH_ACCURACY,
+          timeout: LOCATION_CONFIG.TIMEOUT,
+          maximumAge: LOCATION_CONFIG.MAX_AGE,
+        }
+      );
+    } catch (error) {
+      locationErrorHandler({ code: error?.code || 2 });
+    }
   }, [isSocketReady, resolvedUser]);
 
   useEffect(() => {

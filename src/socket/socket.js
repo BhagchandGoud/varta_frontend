@@ -12,11 +12,11 @@ const getSocketURL = () => {
   if (typeof window !== "undefined") {
     const hostname = window.location.hostname;
     if (hostname && hostname !== "") {
-      return `${window.location.protocol}//${hostname}:5000`;
+      return `${window.location.protocol}//${hostname}:8080`;
     }
   }
 
-  return "http://localhost:5000";
+  return "http://localhost:8080";
 };
 
 const SOCKET_BASE = getSocketURL();

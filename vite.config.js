@@ -45,11 +45,11 @@ export default defineConfig({
     https: false,
     proxy: {
       "/api": {
-        target: `http://${localIp}:5000`,
+        target: `http://${localIp}:8080`,
         changeOrigin: true,
       },
       "/socket.io": {
-        target: `http://${localIp}:5000`,
+        target: `http://${localIp}:8080`,
         changeOrigin: true,
         ws: true,
       },
