@@ -1063,7 +1063,18 @@ const Contact = () => {
   };
 
   const handleTab = (tab) => {
+    if (tab !== "favorites") {
+      setShowFavoritesOnly(false);
+    }
     setActiveTab((prev) => (prev === tab ? null : tab));
+  };
+
+  const handleFavoritesTab = () => {
+    setShowFavoritesOnly((isShowingFavorites) => {
+      const nextValue = !isShowingFavorites;
+      setActiveTab(nextValue ? "favorites" : null);
+      return nextValue;
+    });
   };
 
   const closeTab = () => {
@@ -1887,6 +1898,7 @@ const Contact = () => {
               className={`icon-btn ${activeTab === "suggestions" ? "active" : ""}`}
               onClick={() => {
                 setActiveTab("suggestions");
+                setShowFavoritesOnly(false);
                 setSuggestionsSearchTerm("");
               }}
               title="Add to contact"
@@ -1896,7 +1908,7 @@ const Contact = () => {
             <button
               className={`icon-btn ${showFavoritesOnly ? "active" : ""}`}
               title="Favorite Contacts"
-              onClick={() => setShowFavoritesOnly((value) => !value)}
+              onClick={handleFavoritesTab}
             >
               <FaStar />
             </button>
