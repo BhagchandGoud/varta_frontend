@@ -166,7 +166,7 @@ const Contact = () => {
     try {
       if (!currentUser?._id) {
         localStorage.removeItem("varta_notifications");
-        setNotifications([]);
+        setNotifications((current) => current.length === 0 ? current : []);
         return;
       }
 
@@ -849,13 +849,13 @@ const Contact = () => {
   }, [chatId]);
 
   useEffect(() => {
-    if (chat?.chat?.messages) {
+    if (chat?.chat?._id && chat.chat._id === chatId && chat?.chat?.messages) {
       setMessages(chat.chat.messages);
     }
-  }, [chat]);
+  }, [chat, chatId]);
 
   useEffect(() => {
-    if (messagesData?.messages) {
+    if (chatId && messagesData?.messages) {
       setMessages((currentMessages) => {
         const currentMessageMap = new Map();
 
@@ -874,7 +874,7 @@ const Contact = () => {
         });
       });
     }
-  }, [messagesData]);
+  }, [messagesData, chatId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -1091,6 +1091,10 @@ const Contact = () => {
   }, [activeTab]);
 
   const handleContactClick = (contact) => {
+    // Clear the previous conversation before starting the asynchronous switch.
+    // Otherwise the new contact header can briefly sit above the old messages.
+    setChatId(null);
+    setMessages([]);
     setSelectedContact(contact);
     setIsTyping(false);
     setIsSelfTyping(false);
@@ -1111,6 +1115,12 @@ const Contact = () => {
             [contact._id]: 0,
           }));
         }
+      },
+      onError: () => {
+        setSelectedContact(null);
+        setSelectedReceiverId(null);
+        setChatId(null);
+        setMessages([]);
       },
     });
   };

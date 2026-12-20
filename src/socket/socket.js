@@ -1,4 +1,5 @@
 import { io } from "socket.io-client";
+import { indexedStorage } from "../utils/indexedStorage.js";
 
 let socket = null;
 let isConnecting = false;
@@ -34,6 +35,7 @@ const getSocket = () => {
 
   socket = io(SOCKET_BASE, {
     withCredentials: true,
+    auth: (callback) => callback({ token: indexedStorage.getItem("token") }),
     autoConnect: true,
     reconnection: true,
     reconnectionAttempts: 10,

@@ -108,12 +108,9 @@ const EmailVerificationOverlay = ({
       return;
     }
 
-    setSuccess(true);
-    setTimeout(() => {
-      if (onVerify) {
-        onVerify(otpValue);
-      }
-    }, 1500);
+    if (onVerify) {
+      onVerify(otpValue);
+    }
   };
 
   const handleClose = () => {
