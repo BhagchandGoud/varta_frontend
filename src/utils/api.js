@@ -8,6 +8,10 @@ const getApiBaseUrl = () => {
     return `${configuredUrl.replace(/\/$/, "")}/api/v3`;
   }
 
+  if (import.meta.env.PROD) {
+    return "https://varta-backend-1ra6.onrender.com/api/v3";
+  }
+
   if (typeof window !== "undefined") {
     const hostname = window.location.hostname;
     if (hostname && hostname !== "") {

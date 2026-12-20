@@ -10,6 +10,10 @@ const getSocketURL = () => {
     return configuredUrl.replace(/\/$/, "");
   }
 
+  if (import.meta.env.PROD) {
+    return "https://varta-backend-1ra6.onrender.com";
+  }
+
   if (typeof window !== "undefined") {
     const hostname = window.location.hostname;
     if (hostname && hostname !== "") {
